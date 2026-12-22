@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>One-Command Workshop</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="One Command"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0b2f31"><meta name="format-detection" content="telephone=no">
+<style>@font-face{font-family:"Rubik";font-weight:400;font-display:swap;src:url(fonts/rubik-latin-400-normal.woff2) format("woff2")}@font-face{font-family:"Rubik";font-weight:500;font-display:swap;src:url(fonts/rubik-latin-500-normal.woff2) format("woff2")}@font-face{font-family:"Rubik";font-weight:600;font-display:swap;src:url(fonts/rubik-latin-600-normal.woff2) format("woff2")}@font-face{font-family:"Pixelify Sans";font-weight:400;font-display:swap;src:url(fonts/pixelify-sans-latin-400-normal.woff2) format("woff2")}@font-face{font-family:"Pixelify Sans";font-weight:600;font-display:swap;src:url(fonts/pixelify-sans-latin-600-normal.woff2) format("woff2")}@font-face{font-family:"Pixelify Sans";font-weight:700;font-display:swap;src:url(fonts/pixelify-sans-latin-700-normal.woff2) format("woff2")}</style>
+<style>html,body{height:100%;margin:0}body{background:#0b2f31;color:#f8f7f1;font:18px/1.5 Rubik,system-ui,sans-serif;display:grid;place-content:center;padding:24px;box-sizing:border-box}form{display:grid;gap:14px;width:min(320px,86vw)}form[hidden]{display:none}h1{font:700 30px/1.15 "Pixelify Sans",Rubik,sans-serif;color:#f3c94b;margin:0}p{margin:0}label{display:grid;gap:6px}input{font:inherit;padding:10px 12px;min-height:48px;box-sizing:border-box;width:100%;border:0;border-radius:0;background:#f8f7f1;color:#152a2b}button{font:600 18px Rubik,system-ui,sans-serif;min-height:48px;border:0;border-radius:0;background:#c9271e;color:#fff;cursor:pointer}:focus-visible{outline:3px solid #f3c94b;outline-offset:2px}#m{color:#f3c94b;min-height:1.5em}</style></head>
+<body><form id="f" hidden><h1>One-Command Workshop</h1><p>Enter the code you were given. You only do this once on this device.</p><label>Code<input id="c" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required></label><button>Open</button><p id="m" role="status"></p></form>
+<script>(async()=>{
+const f=document.getElementById('f'),c=document.getElementById('c'),m=document.getElementById('m'),KEY='ocw-code',hex=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
+const get=()=>{try{return localStorage.getItem(KEY)}catch(e){return null}},set=v=>{try{localStorage.setItem(KEY,v)}catch(e){}};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+let data=null;
+async function open(code){code=code.toLowerCase().replace(/[^a-z0-9]/g,'');if(!code)return 'Enter the code.';
+ try{if(!data){const r=await fetch('app.bin');if(!r.ok)throw 0;data=new Uint8Array(await r.arrayBuffer())}}catch(e){data=null;return 'Could not load. Check your internet and try again.'}
+ let z;try{const b=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']),k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:hex('c47c60f4df7505cb3b46a1e2a7df4a80'),iterations:600000},b,{name:'AES-GCM',length:256},false,['decrypt']);z=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12)},k,data.subarray(12))}catch(e){return 'That code is not right.'}
+ let t;try{t=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}catch(e){return 'This browser is too old. Update it and try again.'}
+ set(code);document.open();document.write(t);document.close();return ''}
+f.onsubmit=async e=>{e.preventDefault();m.textContent='Opening\u2026';m.textContent=await open(c.value)};
+let h=new URLSearchParams(location.hash.slice(1)).get('code')||'',s=get(),msg='';
+if(h)msg=await open(h);if(s&&(!h||msg))msg=await open(s);
+if(msg||(!h&&!s)){f.hidden=false;m.textContent=msg}
+})()</script></body></html>
