@@ -1,5 +1,5 @@
 // Keeps the app working without internet. The page itself is refreshed whenever there is a connection.
-const V = 'ocw-e41b0dbff9', FILES = ["./", "app.bin", "fonts/pixelify-sans-latin-400-normal.woff2", "fonts/pixelify-sans-latin-600-normal.woff2", "fonts/pixelify-sans-latin-700-normal.woff2", "fonts/rubik-latin-400-normal.woff2", "fonts/rubik-latin-500-normal.woff2", "fonts/rubik-latin-600-normal.woff2", "icon-180.png", "icon-192.png", "icon-512.png", "icon-mask.png", "manifest.webmanifest"];
+const V = 'ocw-746f23d40b', FILES = ["./", "app.bin", "fonts/pixelify-sans-latin-400-normal.woff2", "fonts/pixelify-sans-latin-600-normal.woff2", "fonts/pixelify-sans-latin-700-normal.woff2", "fonts/rubik-latin-400-normal.woff2", "fonts/rubik-latin-500-normal.woff2", "fonts/rubik-latin-600-normal.woff2", "icon-180.png", "icon-192.png", "icon-512.png", "icon-mask.png", "manifest.webmanifest"];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('ocw-') && x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
